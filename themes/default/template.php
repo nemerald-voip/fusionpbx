@@ -226,10 +226,9 @@
 				}
 
 				function menu_side_state_set(state) {
-					var user_setting_set_path = '{/literal}{$project_path}{literal}/core/user_settings/user_setting_set.php?category=theme&subcategory=menu_side_state&name=text&value='+state;
 					var xhr = new XMLHttpRequest();
-					xhr.open('GET', user_setting_set_path);
-					xhr.send(null);
+					xhr.open('POST', '{/literal}{$project_path}{literal}/themes/default/menu_side_state.php');
+					xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 					xhr.onreadystatechange = function () {
 						var setting_modified;
 						if (xhr.readyState === 4) {
@@ -272,6 +271,7 @@
 							}
 						}
 					}
+					xhr.send(new URLSearchParams({state: state}));
 				}
 				{/literal}
 		{/if}
