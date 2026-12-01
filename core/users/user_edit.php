@@ -559,8 +559,8 @@
 			$p->delete("user_edit", "temp");
 			$p->delete('user_group_add', 'temp');
 
-		//if call center installed
-			if ($action == 'edit' && permission_exists('user_edit') && file_exists($_SERVER["PROJECT_ROOT"]."/app/call_centers/app_config.php")) {
+		//update the user's linked queue agent
+			if ($action == 'edit' && permission_exists('user_edit') && $database->table_exists('v_call_center_agents')) {
 				//get the call center agent uuid
 					$sql = "select call_center_agent_uuid from v_call_center_agents ";
 					$sql .= "where domain_uuid = :domain_uuid ";
@@ -932,9 +932,6 @@
 		echo "</select>\n";
 		echo "<br />\n";
 		echo $text['description-contact']."\n";
-		if (!empty($contact_uuid)) {
-			echo "			<a href=\"".PROJECT_PATH."/app/contacts/contact_edit.php?id=".urlencode($contact_uuid)."\">".$text['description-contact_view']."</a>\n";
-		}
 		echo "		</td>";
 		echo "	</tr>";
 	}

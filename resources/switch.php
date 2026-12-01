@@ -726,16 +726,15 @@ if (!function_exists('save_call_center_xml')) {
 					}
 					unset($result, $row);
 
-				//set the path
-					if (file_exists('/usr/share/examples/fusionpbx/resources/templates/conf')) {
-						$path = "/usr/share/examples/fusionpbx/resources/templates/conf";
-					}
-					else {
-						$path = $_SERVER["DOCUMENT_ROOT"].PROJECT_PATH."/app/switch/resources/conf";
-					}
-
 				//get the contents of the template
-					$file_contents = file_get_contents($path."/autoload_configs/callcenter.conf.xml.noload");
+					$template = '/usr/share/examples/fusionpbx/resources/templates/conf/autoload_configs/callcenter.conf.xml.noload';
+					if (!is_file($template)) {
+						$template = dirname(__DIR__, 2).'/resources/autoload_configs/callcenter.conf.xml.noload';
+					}
+					if (!is_readable($template)) {
+						return;
+					}
+					$file_contents = file_get_contents($template);
 
 				//add the Call Center Queues, Agents and Tiers to the XML config
 					$file_contents = str_replace("{v_queues}", $v_queues, $file_contents);
@@ -764,13 +763,11 @@ if (!function_exists('save_call_center_xml')) {
 if (!function_exists('switch_conf_xml')) {
 	function switch_conf_xml() {
 		//get the contents of the template
-			if (file_exists('/usr/share/examples/fusionpbx/resources/templates/conf')) {
-				$path = "/usr/share/examples/fusionpbx/resources/templates/conf";
+			$template = '/usr/share/examples/fusionpbx/resources/templates/conf/autoload_configs/switch.conf.xml';
+			if (!is_file($template)) {
+				$template = dirname(__DIR__, 2).'/resources/autoload_configs/switch.conf.xml';
 			}
-			else {
-				$path = $_SERVER["DOCUMENT_ROOT"].PROJECT_PATH."/app/switch/resources/conf";
-			}
-			$file_contents = file_get_contents($path."/autoload_configs/switch.conf.xml");
+			$file_contents = file_get_contents($template);
 
 		//prepare the php variables
 			if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
@@ -818,41 +815,6 @@ if (!function_exists('switch_conf_xml')) {
 	}
 }
 
-if (!function_exists('xml_cdr_conf_xml')) {
-	function xml_cdr_conf_xml() {
-		//get the contents of the template
-		 	if (file_exists('/usr/share/examples/fusionpbx/resources/templates/conf')) {
-				$path = "/usr/share/examples/fusionpbx/resources/templates/conf";
-			}
-			else {
-				$path = $_SERVER["DOCUMENT_ROOT"].PROJECT_PATH."/app/switch/resources/conf";
-			}
-			$file_contents = file_get_contents($path."/autoload_configs/xml_cdr.conf.xml");
-
-		//replace the values in the template
-			$file_contents = str_replace("{v_http_protocol}", "http", $file_contents);
-			$file_contents = str_replace("{domain_name}", "127.0.0.1", $file_contents);
-			$file_contents = str_replace("{v_project_path}", PROJECT_PATH, $file_contents);
-
-			$v_user = generate_password();
-			$file_contents = str_replace("{v_user}", $v_user, $file_contents);
-			unset ($v_user);
-
-			$v_pass = generate_password();
-			$file_contents = str_replace("{v_pass}", $v_pass, $file_contents);
-			unset ($v_pass);
-
-		//write the XML config file
-			$switch_configuration_dir = !empty($_SESSION['switch']['conf']['dir']) ? $_SESSION['switch']['conf']['dir'] : '/etc/freeswitch';
-			$fout = fopen($switch_configuration_dir . "/autoload_configs/xml_cdr.conf.xml","w");
-			fwrite($fout, $file_contents);
-			fclose($fout);
-
-		//apply settings
-			$_SESSION["reload_xml"] = true;
-	}
-}
-
 if (!function_exists('save_sip_profile_xml')) {
 	function save_sip_profile_xml() {
 		//skip saving the sip profile xml if the directory is not set
@@ -888,10 +850,10 @@ if (!function_exists('save_sip_profile_xml')) {
 
 					//get the xml sip profile template
 						if ($sip_profile_name == "internal" || $sip_profile_name == "external" || $sip_profile_name == "internal-ipv6") {
-							$file_contents = file_get_contents($_SERVER["DOCUMENT_ROOT"].PROJECT_PATH."/app/sip_profiles/resources/xml/sip_profiles/".$sip_profile_name.".xml");
+							$file_contents = file_get_contents(__DIR__."/templates/sip_profiles/".$sip_profile_name.".xml");
 						}
 						else {
-							$file_contents = file_get_contents($_SERVER["DOCUMENT_ROOT"].PROJECT_PATH."/app/sip_profiles/resources/xml/sip_profiles/default.xml");
+							$file_contents = file_get_contents(__DIR__."/templates/sip_profiles/default.xml");
 						}
 
 					//get the sip profile settings
@@ -947,21 +909,15 @@ if (!function_exists('save_switch_xml')) {
 			if (file_exists($_SERVER["PROJECT_ROOT"]."/app/settings/app_config.php")) {
 				save_setting_xml();
 			}
-			if (file_exists($_SERVER["PROJECT_ROOT"]."/app/vars/app_config.php")) {
-				save_var_xml();
-			}
+			save_var_xml();
 			if (file_exists($_SERVER["PROJECT_ROOT"]."/app/call_center/app_config.php")) {
 				save_call_center_xml();
 			}
-			if (file_exists($_SERVER["PROJECT_ROOT"]."/app/gateways/app_config.php")) {
-				save_gateway_xml();
-			}
+			save_gateway_xml();
 			//if (file_exists($_SERVER["PROJECT_ROOT"]."/app/ivr_menu/app_config.php")) {
 			//	save_ivr_menu_xml();
 			//}
-			if (file_exists($_SERVER["PROJECT_ROOT"]."/app/sip_profiles/app_config.php")) {
-				save_sip_profile_xml();
-			}
+			save_sip_profile_xml();
 		}
 	}
 }

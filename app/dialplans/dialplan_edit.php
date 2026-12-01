@@ -37,8 +37,6 @@
 		|| permission_exists('inbound_route_edit')
 		|| permission_exists('outbound_route_add')
 		|| permission_exists('outbound_route_edit')
-		|| permission_exists('fifo_add')
-		|| permission_exists('fifo_edit')
 		|| permission_exists('time_condition_add')
 		|| permission_exists('time_condition_edit')) {
 		//access granted
@@ -172,7 +170,6 @@
 							permission_exists('dialplan_add') ||
 							permission_exists('inbound_route_add') ||
 							permission_exists('outbound_route_add') ||
-							permission_exists('fifo_add') ||
 							permission_exists('time_condition_add')
 							) {
 							$obj = new dialplan;
@@ -186,7 +183,6 @@
 							permission_exists('dialplan_delete') ||
 							permission_exists('inbound_route_delete') ||
 							permission_exists('outbound_route_delete') ||
-							permission_exists('fifo_delete') ||
 							permission_exists('time_condition_delete')
 							) {
 							$obj = new dialplan;
@@ -542,7 +538,6 @@
 			permission_exists('dialplan_add') ||
 			permission_exists('inbound_route_add') ||
 			permission_exists('outbound_route_add') ||
-			permission_exists('fifo_add') ||
 			permission_exists('time_condition_add')
 			) {
 			echo button::create(['type'=>'button','label'=>$text['button-copy'],'icon'=>$_SESSION['theme']['button_icon_copy'],'name'=>'btn_copy','style'=>$button_margin ?? null,'onclick'=>"modal_open('modal-copy','btn_copy');"]);
@@ -553,7 +548,6 @@
 			permission_exists('dialplan_detail_delete') ||
 			permission_exists('inbound_route_delete') ||
 			permission_exists('outbound_route_delete') ||
-			permission_exists('fifo_delete') ||
 			permission_exists('time_condition_delete')
 			) {
 			echo button::create(['type'=>'button','label'=>$text['button-delete'],'icon'=>$_SESSION['theme']['button_icon_delete'],'name'=>'btn_delete','style'=>$button_margin ?? null,'onclick'=>"modal_open('modal-delete','btn_delete');"]);
@@ -570,7 +564,6 @@
 			permission_exists('dialplan_add') ||
 			permission_exists('inbound_route_add') ||
 			permission_exists('outbound_route_add') ||
-			permission_exists('fifo_add') ||
 			permission_exists('time_condition_add')
 			) {
 			echo modal::create(['id'=>'modal-copy','type'=>'copy','actions'=>button::create(['type'=>'submit','label'=>$text['button-continue'],'icon'=>'check','id'=>'btn_copy','style'=>'float: right; margin-left: 15px;','collapse'=>'never','name'=>'action','value'=>'copy','onclick'=>"modal_close();"])]);
@@ -580,7 +573,6 @@
 			permission_exists('dialplan_detail_delete') ||
 			permission_exists('inbound_route_delete') ||
 			permission_exists('outbound_route_delete') ||
-			permission_exists('fifo_delete') ||
 			permission_exists('time_condition_delete')
 			) {
 			echo modal::create(['id'=>'modal-delete','type'=>'delete','actions'=>button::create(['type'=>'submit','label'=>$text['button-continue'],'icon'=>'check','id'=>'btn_delete','style'=>'float: right; margin-left: 15px;','collapse'=>'never','name'=>'action','value'=>'delete','onclick'=>"modal_close();"])]);

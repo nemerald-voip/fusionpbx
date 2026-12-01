@@ -80,10 +80,6 @@
 	$text_application = $language->get(null,'themes/'.$_SESSION['domain']['template']['name']);
 	$text = array_merge($text_default, $text_application);
 
-//create token
-	$object = new token;
-	$domain_json_token = $object->create('/core/domains/domain_json.php');
-
 //set the variable
 	$logo = '';
 
@@ -98,9 +94,6 @@
 		$view->assign('project_path', PROJECT_PATH);
 	//domain menu
 		$view->assign('domain_menu', escape($_SESSION['domain']['menu']['uuid']));
-	//domain json token
-		$view->assign('domain_json_token_name', $domain_json_token['name']);
-		$view->assign('domain_json_token_hash', $domain_json_token['hash']);
 	//theme settings
 		if (is_array($_SESSION['theme']) && @sizeof($_SESSION['theme']) != 0) {
 			//load into array
@@ -177,7 +170,7 @@
 		$authenticated = isset($_SESSION['username']) && !empty($_SESSION['username']) ? true : false;
 		$view->assign('authenticated', $authenticated);
 	//domains application path
-		$view->assign('domains_app_path', PROJECT_PATH.(file_exists($_SERVER['DOCUMENT_ROOT'].'/app/domains/domains.php') ? '/app/domains/domains.php' : '/core/domains/domains.php'));
+		$view->assign('domains_app_path', PROJECT_PATH.'/domains');
 	//domain count
 		$view->assign('domain_count', is_array($_SESSION['domains']) ? sizeof($_SESSION['domains']) : 0);
 	//domain selector row background colors
@@ -211,9 +204,7 @@
 					break;
 				case 'inline':
 					$container_open = "<div class='container-fluid' style='padding: 0;' align='".($_SESSION['theme']['logo_align']['text'] != '' ? $_SESSION['theme']['logo_align']['text'] : 'left')."'>\n";
-					if ($_SERVER['PHP_SELF'] != PROJECT_PATH.'/core/install/install.php') {
-						$logo = "<a href='".PROJECT_PATH."/'><img src='".($_SESSION['theme']['logo']['text'] ?: PROJECT_PATH.'/themes/default/images/logo.png')."' style='padding: 15px 20px; ".($_SESSION['theme']['logo_style']['text'] ?: null)."'></a>";
-					}
+					$logo = "<a href='".PROJECT_PATH."/'><img src='".($_SESSION['theme']['logo']['text'] ?: PROJECT_PATH.'/themes/default/images/logo.png')."' style='padding: 15px 20px; ".($_SESSION['theme']['logo_style']['text'] ?: null)."'></a>";
 					$menu = new menu;
 					$menu->text = $text;
 					$menu_html = $menu->menu_horizontal($_SESSION['menu']['array']);

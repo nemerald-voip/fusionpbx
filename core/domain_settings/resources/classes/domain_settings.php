@@ -34,7 +34,6 @@ if (!class_exists('domain_settings')) {
 		private $app_name;
 		private $app_uuid;
 		private $permission_prefix;
-		private $list_page;
 		private $table;
 		private $uuid_prefix;
 		private $toggle_field;
@@ -55,12 +54,15 @@ if (!class_exists('domain_settings')) {
 				$this->app_name = 'domain_settings';
 				$this->app_uuid = 'b31e723a-bf70-670c-a49b-470d2a232f71';
 				$this->permission_prefix = 'domain_setting_';
-				$this->list_page = PROJECT_PATH."/core/domains/domain_edit.php?id=".urlencode($this->domain_uuid ?? '');
 				$this->table = 'domain_settings';
 				$this->uuid_prefix = 'domain_setting_';
 				$this->toggle_field = 'domain_setting_enabled';
 				$this->toggle_values = ['true','false'];
 
+		}
+
+		private function settings_url() {
+			return is_uuid($this->domain_uuid ?? '') ? PROJECT_PATH.'/domains/'.$this->domain_uuid.'/settings' : PROJECT_PATH.'/domains';
 		}
 
 		/**
@@ -77,7 +79,7 @@ if (!class_exists('domain_settings')) {
 					$token = new token;
 					if (!$token->validate('/core/domain_settings/domain_settings.php')) {
 						message::add($text['message-invalid_token'],'negative');
-						header('Location: '.$this->list_page);
+					header('Location: '.$this->settings_url());
 						exit;
 					}
 
@@ -124,7 +126,7 @@ if (!class_exists('domain_settings')) {
 					$token = new token;
 					if (!$token->validate('/core/domain_settings/domain_settings.php')) {
 						message::add($text['message-invalid_token'],'negative');
-						header('Location: '.$this->list_page);
+					header('Location: '.$this->settings_url());
 						exit;
 					}
 
@@ -195,7 +197,7 @@ if (!class_exists('domain_settings')) {
 					$token = new token;
 					if (!$token->validate('/core/domain_settings/domain_settings.php')) {
 						message::add($text['message-invalid_token'],'negative');
-						header('Location: '.$this->location);
+					header('Location: '.$this->settings_url());
 						exit;
 					}
 

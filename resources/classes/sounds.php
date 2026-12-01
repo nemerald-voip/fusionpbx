@@ -40,7 +40,7 @@ class sounds {
 				}
 			}
 		//recordings
-			if ((empty($this->sound_types) || (is_array($this->sound_types) && in_array('recordings', $this->sound_types))) && file_exists($_SERVER["PROJECT_ROOT"]."/app/recordings/app_config.php")) {
+			if (empty($this->sound_types) || (is_array($this->sound_types) && in_array('recordings', $this->sound_types))) {
 				$sql = "select recording_name, recording_filename from v_recordings ";
 				$sql .= "where domain_uuid = :domain_uuid ";
 				$sql .= "order by recording_name asc ";

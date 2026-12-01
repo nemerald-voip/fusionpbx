@@ -25,6 +25,8 @@
 	Luis Daniel Lucio Quiroz <dlucio@okay.com.mx>
 */
 
+require_once dirname(__DIR__) . '/functions/database.php';
+
 //define the database class
 	if (!class_exists('database')) {
 		class database {
@@ -1305,7 +1307,7 @@
 					$user_uuid = $_SESSION['user_uuid'] ?? null;
 
 				//log the transaction results
-					if (file_exists($_SERVER["PROJECT_ROOT"]."/app/database_transactions/app_config.php")) {
+					if ($this->table_exists(self::TABLE_PREFIX."database_transactions")) {
 						$sql = "insert into ".self::TABLE_PREFIX."database_transactions ";
 						$sql .= "(";
 						$sql .= "database_transaction_uuid, ";
@@ -2016,9 +2018,14 @@
 			 * <p>Usage Example:<br><code>$database = new database();<br>$database->app_name = "MyApp";<br>$database->app_uuid = "12345678-1234-1234-1234-123456789abc";<br>$row = 0;<br>$array['mytable'][$row]['mycolumn'] = "myvalue";<br>if ($database->save($array)) { <br>&nbsp;&nbsp;echo "Saved Successfully.";<br> } else {<br>&nbsp;&nbsp;echo "Save Failed.";<br>}</code></p>
 			 * @param array $array Three dimensional Array. The first dimension is the table name without the prefix 'v_'. Second dimension in the row value as int. Third dimension is the column name.
 			 * @param bool $transaction_save
+			 * @param callable|null $has_permission Checks write permissions for the calling application.
+			 * @param string|null $user_uuid Identifies the user performing the write.
 			 * @return returns and array wih result details
 			 */
-			public function save(array &$array, bool $transaction_save = true) {
+			public function save(array &$array, bool $transaction_save = true, ?callable $has_permission = null, ?string $user_uuid = null) {
+				$has_permission ??= 'permission_exists';
+				$user_uuid ??= $_SESSION['user_uuid'] ?? null;
+
 				//set default return value
 					$retval = true;
 
@@ -2040,7 +2047,10 @@
 					}
 
 				//start the atomic transaction
-					$this->db->beginTransaction();
+					$owns_transaction = !$this->db->inTransaction();
+					if ($owns_transaction) {
+						$this->db->beginTransaction();
+					}
 
 				//loop through the array
 					if (is_array($array)) foreach ($array as $schema_name => $schema_array) {
@@ -2095,6 +2105,9 @@
 												$result = $prep_statement->fetchAll(PDO::FETCH_ASSOC);
 											}
 											catch(PDOException $e) {
+												if (!$owns_transaction) {
+													throw $e;
+												}
 												echo $sql."<br />\n";
 												echo 'Caught exception: '.  $e->getMessage()."<br /><br />\n";
 												echo $sql. "<br /><br />\n";
@@ -2119,7 +2132,7 @@
 							//add a record
 								if ($action == "add") {
 
-									if (permission_exists(self::singular($this->name).'_add')) {
+									if ($has_permission(self::singular($this->name).'_add')) {
 
 											$params = array();
 											$sql = "INSERT INTO ".self::TABLE_PREFIX.$this->name." ";
@@ -2163,7 +2176,7 @@
 															}
 															elseif ($array_value === "user_uuid()") {
 																$sql .= ':'.$array_key.", ";
-																$params[$array_key] = $_SESSION['user_uuid'] ?? null;
+																$params[$array_key] = $user_uuid;
 															}
 															elseif ($array_value === "remote_address()") {
 																$sql .= ':'.$array_key.", ";
@@ -2183,7 +2196,7 @@
 											$sql .= ");";
 
 											//add insert user parameter
-											$params['insert_user'] = $_SESSION['user_uuid'] ?? null;
+											$params['insert_user'] = $user_uuid;
 
 											//set the error mode
 											$this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -2245,7 +2258,7 @@
 
 							//edit a specific uuid
 								if ($action == "update") {
-									if (permission_exists(self::singular($this->name).'_edit')) {
+									if ($has_permission(self::singular($this->name).'_edit')) {
 
 										//parent data
 											$params = array();
@@ -2262,7 +2275,7 @@
 														}
 														elseif ($array_value === "user_uuid()") {
 															$sql .= $array_key." = :".$array_key.", ";
-															$params[$array_key] = $_SESSION['user_uuid'] ?? null;
+															$params[$array_key] = $user_uuid;
 														}
 														elseif ($array_value === "remote_address()") {
 															$sql .= $array_key." = :".$array_key.", ";
@@ -2279,14 +2292,14 @@
 											//add the modified date and user
 											$sql .= "update_date = now(), ";
 											$sql .= "update_user = :update_user ";
-											$params['update_user'] = $_SESSION['user_uuid'] ?? null;
+											$params['update_user'] = $user_uuid;
 
 											//add the where with the parent name and value
 											$sql .= "WHERE ".$parent_key_name." = '".$parent_key_value."'; ";
 											$sql = str_replace(", WHERE", " WHERE", $sql);
 
 											//add update user parameter
-											$params['update_user'] = $_SESSION['user_uuid'] ?? null;
+											$params['update_user'] = $user_uuid;
 
 											//set the error mode
 											$this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -2421,6 +2434,9 @@
 																unset($prep_statement);
 															}
 															catch(PDOException $e) {
+																if (!$owns_transaction) {
+																	throw $e;
+																}
 																echo $sql."<br />\n";
 																echo 'Caught exception: '.  $e->getMessage()."<br /><br />\n";
 																echo $sql. "<br /><br />\n";
@@ -2434,7 +2450,7 @@
 
 													//update the child data
 														if ($action == "update") {
-															if (permission_exists($child_name.'_edit')) {
+															if ($has_permission($child_name.'_edit')) {
 																$sql = "UPDATE ".$child_table_name." SET ";
 																if (is_array($row)) {
 																	foreach ($row as $k => $v) {
@@ -2448,7 +2464,7 @@
 																			}
 																			elseif ($v === "user_uuid()") {
 																				$sql .= $k." = :".$k.", ";
-																				$params[$k] = $_SESSION['user_uuid'] ?? null;
+																				$params[$k] = $user_uuid;
 																			}
 																			elseif ($v === "remote_address()") {
 																				$sql .= $k." = :".$k.", ";
@@ -2465,7 +2481,7 @@
 																//add the modified date and user
 																$sql .= "update_date = now(), ";
 																$sql .= "update_user = :update_user ";
-																$params['update_user'] = $_SESSION['user_uuid'] ?? null;
+																$params['update_user'] = $user_uuid;
 
 																//add the where with the parent name and value
 																$sql .= "WHERE ".$parent_key_name." = '".$parent_key_value."' ";
@@ -2529,7 +2545,7 @@
 
 												//add the child data
 													if ($action == "add") {
-														if (permission_exists($child_name.'_add')) {
+														if ($has_permission($child_name.'_add')) {
 															//determine if child or parent key exists
 															$child_key_name = $child_name.'_uuid';
 															$parent_key_exists = false;
@@ -2596,7 +2612,7 @@
 																			}
 																			elseif ($v === "user_uuid()") {
 																				$sql .= ':'.$k.", ";
-																				$params[$k] = $_SESSION['user_uuid'] ?? null;
+																				$params[$k] = $user_uuid;
 																			}
 																			elseif ($v === "remote_address()") {
 																				$sql .= ':'.$k.", ";
@@ -2621,7 +2637,7 @@
 															$sql .= ");";
 
 															//add insert user parameter
-															$params['insert_user'] = $_SESSION['user_uuid'] ?? null;
+															$params['insert_user'] = $user_uuid;
 
 															//set the error mode
 															$this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -2692,7 +2708,12 @@
 					$this->message = $message;
 
 				//commit the atomic transaction
-					$this->db->commit();
+					if ($owns_transaction) {
+						$this->db->commit();
+					}
+					elseif (!$retval) {
+						throw new RuntimeException('Could not save all records in the transaction.');
+					}
 
 				//set the action if not set
 					if (empty($action)) {
@@ -2707,11 +2728,8 @@
 						$transaction_type = $action;
 					}
 
-				//get the UUIDs
-					$user_uuid = $_SESSION['user_uuid'] ?? null;
-
 				//log the transaction results
-					if ($transaction_save && file_exists($_SERVER["PROJECT_ROOT"]."/app/database_transactions/app_config.php")) {
+					if ($transaction_save && $this->table_exists(self::TABLE_PREFIX."database_transactions")) {
 						try {
 							$sql = "insert into ".self::TABLE_PREFIX."database_transactions ";
 							$sql .= "(";
@@ -2794,6 +2812,9 @@
 							unset($sql);
 						}
 						catch(PDOException $e) {
+							if (!$owns_transaction) {
+								throw $e;
+							}
 							echo $e->getMessage();
 							exit;
 						}

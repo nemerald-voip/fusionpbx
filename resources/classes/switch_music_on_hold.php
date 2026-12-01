@@ -58,36 +58,31 @@ if (!class_exists('switch_music_on_hold')) {
 					$select .= "	</optgroup>\n";
 				}
 			//recordings
-				if (is_dir($_SERVER["PROJECT_ROOT"].'/app/recordings')) {
-					require_once "app/recordings/resources/classes/switch_recordings.php";
-					$recordings_c = new switch_recordings;
-					$recordings = $recordings_c->list_recordings();
-					if (is_array($recordings) && sizeof($recordings) > 0) {
-						$select .= "	<optgroup label='".$text['label-recordings']."'>";
-						foreach($recordings as $recording_value => $recording_name){
-							$select .= "		<option value='".$recording_value."' ".(($selected == $recording_value) ? 'selected="selected"' : null).">".$recording_name."</option>\n";
-						}
-						$select .= "	</optgroup>\n";
+				require_once __DIR__."/recording_options.php";
+				$recordings = recording_options::get();
+				if (is_array($recordings) && sizeof($recordings) > 0) {
+					$select .= "	<optgroup label='".$text['label-recordings']."'>";
+					foreach($recordings as $recording_value => $recording_name){
+						$select .= "		<option value='".$recording_value."' ".(($selected == $recording_value) ? 'selected="selected"' : null).">".$recording_name."</option>\n";
 					}
+					$select .= "	</optgroup>\n";
 				}
 			//streams
-				if (is_dir($_SERVER["PROJECT_ROOT"].'/app/streams')) {
-					$sql = "select * from v_streams ";
-					$sql .= "where (domain_uuid = :domain_uuid or domain_uuid is null) ";
-					$sql .= "and stream_enabled = 'true' ";
-					$sql .= "order by stream_name asc ";
-					$parameters['domain_uuid'] = $_SESSION['domain_uuid'];
-					$database = new database;
-					$streams = $database->select($sql, $parameters, 'all');
-					if (is_array($streams) && @sizeof($streams) != 0) {
-						$select .= "	<optgroup label='".$text['label-streams']."'>";
-						foreach($streams as $row){
-							$select .= "		<option value='".$row['stream_location']."' ".(($selected == $row['stream_location']) ? 'selected="selected"' : null).">".$row['stream_name']."</option>\n";
-						}
-						$select .= "	</optgroup>\n";
+				$sql = "select * from v_streams ";
+				$sql .= "where (domain_uuid = :domain_uuid or domain_uuid is null) ";
+				$sql .= "and stream_enabled = 'true' ";
+				$sql .= "order by stream_name asc ";
+				$parameters['domain_uuid'] = $_SESSION['domain_uuid'];
+				$database = new database;
+				$streams = $database->select($sql, $parameters, 'all');
+				if (is_array($streams) && @sizeof($streams) != 0) {
+					$select .= "	<optgroup label='".$text['label-streams']."'>";
+					foreach($streams as $row){
+						$select .= "		<option value='".$row['stream_location']."' ".(($selected == $row['stream_location']) ? 'selected="selected"' : null).">".$row['stream_name']."</option>\n";
 					}
-					unset($sql, $parameters, $streams, $row);
+					$select .= "	</optgroup>\n";
 				}
+				unset($sql, $parameters, $streams, $row);
 			//add additional options
 				$select .= "	<optgroup label='".$text['label-others']."'>";
 				$select .= "		<option value='silence' ".($selected == "silence" ? 'selected="selected"' : null).">".$text['label-none']."</option>\n";

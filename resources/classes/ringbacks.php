@@ -34,6 +34,7 @@ if (!class_exists('ringbacks')) {
 		private $tones_list;
 		private $music_list;
 		private $recordings_list;
+		private $streams = [];
 		private $default_ringback_label;
 		
 		//class constructor
@@ -92,23 +93,16 @@ if (!class_exists('ringbacks')) {
 				require_once __DIR__."/switch_music_on_hold.php";
 				$music = new switch_music_on_hold;
 				$this->music_list = $music->get();
-				if (is_dir($_SERVER["PROJECT_ROOT"].'/app/recordings')) {
-					require_once "app/recordings/resources/classes/switch_recordings.php";
-					$recordings = new switch_recordings;
-					$this->recordings_list = $recordings->list_recordings();
-				}
+				require_once __DIR__."/recording_options.php";
+				$this->recordings_list = recording_options::get();
 
-				if (is_dir($_SERVER["PROJECT_ROOT"].'/app/streams')) {
-					$sql = "select * from v_streams ";
-					$sql .= "where (domain_uuid = :domain_uuid or domain_uuid is null) ";
-					$sql .= "and stream_enabled = 'true' ";
-					$sql .= "order by stream_name asc ";
-					$parameters['domain_uuid'] = $this->domain_uuid;
-					$database = new database;
-					$streams = $database->select($sql, $parameters, 'all');
-					$this->streams = $streams;
-					unset($sql, $parameters, $streams, $row);
-				}
+				$sql = "select * from v_streams ";
+				$sql .= "where (domain_uuid = :domain_uuid or domain_uuid is null) ";
+				$sql .= "and stream_enabled = 'true' ";
+				$sql .= "order by stream_name asc ";
+				$parameters['domain_uuid'] = $this->domain_uuid;
+				$database = new database;
+				$this->streams = $database->select($sql, $parameters, 'all') ?: [];
 		}
 
 		public function valid($value) {

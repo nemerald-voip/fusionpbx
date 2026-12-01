@@ -40,10 +40,10 @@
 		}
 	}
 
-//config.conf file not found re-direct the request to the install
+// The FS PBX command-line installer creates the configuration.
 	if (empty($config_file)) {
-		header("Location: /core/install/install.php");
-		exit;
+		http_response_code(503);
+		exit('FS PBX configuration is missing.');
 	}
 
 //parse the config.conf file

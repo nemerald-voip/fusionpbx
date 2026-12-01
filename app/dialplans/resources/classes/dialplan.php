@@ -1139,10 +1139,6 @@
 						$this->app_name = 'dialplan_outbound';
 						$this->permission_prefix = 'outbound_route_';
 					}
-					else if ($this->app_uuid == '16589224-c876-aeb3-f59f-523a1c0801f7') {
-						$this->app_name = 'fifo';
-						$this->permission_prefix = 'fifo_';
-					}
 					else if ($this->app_uuid == '4b821450-926b-175a-af93-a03c441818b1') {
 						$this->app_name = 'time_conditions';
 						$this->permission_prefix = 'time_condition_';
@@ -1243,10 +1239,6 @@
 						$this->app_name = 'dialplan_outbound';
 						$this->permission_prefix = 'outbound_route_';
 					}
-					else if ($this->app_uuid == '16589224-c876-aeb3-f59f-523a1c0801f7') {
-						$this->app_name = 'fifo';
-						$this->permission_prefix = 'fifo_';
-					}
 					else if ($this->app_uuid == '4b821450-926b-175a-af93-a03c441818b1') {
 						$this->app_name = 'time_conditions';
 						$this->permission_prefix = 'time_condition_';
@@ -1336,10 +1328,6 @@
 					else if ($this->app_uuid == '8c914ec3-9fc0-8ab5-4cda-6c9288bdc9a3') {
 						$this->app_name = 'dialplan_outbound';
 						$this->permission_prefix = 'outbound_route_';
-					}
-					else if ($this->app_uuid == '16589224-c876-aeb3-f59f-523a1c0801f7') {
-						$this->app_name = 'fifo';
-						$this->permission_prefix = 'fifo_';
 					}
 					else if ($this->app_uuid == '4b821450-926b-175a-af93-a03c441818b1') {
 						$this->app_name = 'time_conditions';
@@ -1451,10 +1439,6 @@
 					else if ($this->app_uuid == '8c914ec3-9fc0-8ab5-4cda-6c9288bdc9a3') {
 						$this->app_name = 'dialplan_outbound';
 						$this->permission_prefix = 'outbound_route_';
-					}
-					else if ($this->app_uuid == '16589224-c876-aeb3-f59f-523a1c0801f7') {
-						$this->app_name = 'fifo';
-						$this->permission_prefix = 'fifo_';
 					}
 					else if ($this->app_uuid == '4b821450-926b-175a-af93-a03c441818b1') {
 						$this->app_name = 'time_conditions';

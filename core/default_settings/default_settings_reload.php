@@ -55,7 +55,7 @@ message::add($text['message-settings_reloaded']);
 
 //redirect the browser
 if (is_uuid($domain_uuid)) {
-	$location = PROJECT_PATH.'/core/domains/domain_edit.php?id='.$domain_uuid;
+	$location = PROJECT_PATH.'/domains/'.$domain_uuid.'/settings';
 }
 else {
 	$search = preg_replace('#[^a-zA-Z0-9_\-\.]# ', '', $search);

@@ -151,9 +151,6 @@ if (count($_POST)>0 && empty($_POST["persistformvar"])) {
 				$database->save($array);
 				unset($array);
 
-			//set the defaults
-				require_once "app_defaults.php";
-
 			//redirect the browser
 				message::add($text['message-add']);
 				header("Location: databases.php");
@@ -170,9 +167,11 @@ if (count($_POST)>0 && empty($_POST["persistformvar"])) {
 				$database->save($array);
 				unset($array);
 
-			//set the defaults
-				$domains_processed = 1;
-				require_once "app_defaults.php";
+			// Older connection records store the driver in the database type.
+				$database->execute("UPDATE v_databases SET database_driver = CASE
+					WHEN split_part(database_type, ':', 1) = 'odbc' THEN nullif(split_part(database_type, ':', 2), '')
+					ELSE split_part(database_type, ':', 1) END
+					WHERE database_driver IS NULL");
 
 			//redirect the browser
 				message::add($text['message-update']);

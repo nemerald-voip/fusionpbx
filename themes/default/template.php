@@ -727,34 +727,6 @@
 	//audio playback functions
 		{literal}
 		var recording_audio, audio_clock;
-		function getRecordingPath(recording_id,domain_id){
-			if($('#recording_audio_'+recording_id).attr('src')){
-				recording_play(recording_id);
-			} else {
-				$.ajax({
-					url: "/../../../app/xml_cdr/resources/getRecordingPath.php",
-					type: "post",
-					dataType: "json",
-					data: {
-						'recording_id':recording_id,
-						'domain_id':domain_id
-					} ,
-					success: function (response) {
-						if(response.success){
-							$('#recording_audio_'+recording_id).attr('src',response.path);
-							recording_play(recording_id);
-						}
-			
-					   // You will get response from your PHP page (what you echo or print)
-					},
-					error: function(jqXHR, textStatus, errorThrown) {
-					   console.log(textStatus, errorThrown);
-					}
-				});
-			}
-			
-		}
-
 		function recording_play(recording_id) {
 			if (document.getElementById('recording_progress_bar_'+recording_id)) {
 				document.getElementById('recording_progress_bar_'+recording_id).style.display='';
@@ -1060,13 +1032,6 @@
 				//add new options from the json results
 				for (var i=0; i < obj.length; i++) {
 					
-					//get the variables
-					domain_uuid = obj[i].domain_uuid;
-					domain_name = obj[i].domain_name;
-					if (obj[i].domain_description != null) {
-					//	domain_description = DOMPurify.sanitize(obj[i].domain_description);
-					}
-
 					//create a div element
 					var div = document.createElement('div');
 
@@ -1097,32 +1062,27 @@
 					}
 
 					//set link on domain div in list
-					div.setAttribute('onclick',"window.location.href='{$domains_app_path}?domain_uuid=" + obj[i].domain_uuid + "&domain_change=true';");
-
-					//define domain link text and description (if any)
-					link_label = obj[i].domain_name;
-					if (obj[i].domain_description != null) {
-						link_label += " <span class='domain_list_item_description' title=\"" + obj[i].domain_description + "\">" + obj[i].domain_description + "</span>";
-					}
 					var a_tag = document.createElement('a');
-					a_tag.setAttribute('href','manage:'+obj[i].domain_name);
-					a_tag.setAttribute('onclick','event.preventDefault();');
-					a_tag.innerHTML = link_label;
+					a_tag.href = '{$domains_app_path}/switch/' + encodeURIComponent(obj[i].domain_uuid);
+					a_tag.textContent = obj[i].domain_name;
+					if (obj[i].domain_description) {
+						var description = document.createElement('span');
+						description.className = 'domain_list_item_description';
+						description.title = obj[i].domain_description;
+						description.textContent = obj[i].domain_description;
+						a_tag.append(' ', description);
+					}
+					div.onclick = function(event) {
+						if (event.target === this) this.firstElementChild.click();
+					};
 					div.appendChild(a_tag);
 
 					document.getElementById(element_id).appendChild(div);
 				}
 			}
 		};
-		search = document.getElementById('domains_search');
-		if (search.value) {
-			//xhttp.open("GET", "/core/domains/domain_list.php?search="+search.value, true);
-			xhttp.open("GET", "/core/domains/domain_json.php?search="+search.value+"&{$domain_json_token_name}={$domain_json_token_hash}", true);
-		}
-		else {
-			//xhttp.open("GET", "/core/domains/domain_list.php", true);
-			xhttp.open("GET", "/core/domains/domain_json.php?{$domain_json_token_name}={$domain_json_token_hash}", true);
-		}
+		var search = document.getElementById('domains_search').value;
+		xhttp.open("GET", "{$domains_app_path}/filter/" + (search ? "?search=" + encodeURIComponent(search) : ""), true);
 		xhttp.send();
 	}
 	{*//domain selector *}

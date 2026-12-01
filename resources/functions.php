@@ -74,11 +74,7 @@
 		}
 	}
 
-	if (!function_exists('check_sql')) {
-		function check_sql($string) {
-			return trim($string); //remove white space
-		}
-	}
+	require_once __DIR__ . '/functions/database.php';
 
 	if (!function_exists('check_cidr')) {
 		function check_cidr($cidr, $ip_address) {
@@ -106,65 +102,6 @@
 		}
 	}
 
-	if (!function_exists('uuid')) {
-		function uuid() {
-			$uuid = null;
-			if (PHP_OS === 'FreeBSD') {
-				$uuid = trim(shell_exec("uuid -v 4"));
-				if (is_uuid($uuid)) {
-					return $uuid;
-				}
-				else {
-					echo "Please install the following package.\n";
-					echo "pkg install ossp-uuid\n";
-					exit;
-				}
-			}
-			if (PHP_OS === 'Linux') {
-				$uuid = trim(file_get_contents('/proc/sys/kernel/random/uuid'));
-				if (is_uuid($uuid)) {
-					return $uuid;
-				}
-				else {
-					$uuid = trim(shell_exec("uuidgen"));
-					if (is_uuid($uuid)) {
-						return $uuid;
-					}
-					else {
-						echo "Please install the uuidgen.\n";
-						exit;
-					}
-				}
-			}
-			if ((strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') && function_exists('com_create_guid')) {
-				$uuid = trim(com_create_guid(), '{}');
-				if (is_uuid($uuid)) {
-					return $uuid;
-				}
-				else {
-					echo "The com_create_guid() function failed to create a uuid.\n";
-					exit;
-				}
-			}
-		}
-	}
-
-	if (!function_exists('is_uuid')) {
-		function is_uuid($str) {
-			$is_uuid = false;
-			if (gettype($str) == 'string') {
-				if (substr_count($str, '-') != 0 && strlen($str) == 36) {
-					$regex = '/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i';
-					$is_uuid = preg_match($regex, $str);
-				}
-				else if (strlen(preg_replace("#[^a-fA-F0-9]#", '', $str)) == 32) {
-					$regex = '/^[0-9A-F]{32}$/i';
-					$is_uuid = preg_match($regex, $str);
-				}
-			}
-			return $is_uuid;
-		}
-	}
 
 	if (!function_exists('is_xml')) {
 		function is_xml($string) {
@@ -275,12 +212,6 @@
 	}
 
 	//check if the permission exists
-	if (!function_exists('permission_exists')) {
-		function permission_exists($permission_name, $operator = 'or') {
-			$permission = new permissions;
-			return $permission->exists($permission_name);
-		}
-	}
 
 	if (!function_exists('if_group_member')) {
 		function if_group_member($group_members, $group) {
