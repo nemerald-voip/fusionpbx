@@ -37,19 +37,6 @@ License: MPL (Mozilla Public License)
 
 //-----------------------------------------------------------------------------------
 
-PHPMailer
-http://code.google.com/a/apache-extras.org/p/phpmailer/
-License: LGPL
-
-//-----------------------------------------------------------------------------------
-
-POP3Class
-http://www.phpclasses.org/package/2-PHP-Access-to-e-mail-mailboxes-using-the-POP3-protocol.html
-Copyright (c) 1999-2005, Manuel Lemos
-License: BSD
-
-//-----------------------------------------------------------------------------------
-
 jQuery
 https://jquery.com/
 Copyright 2019 The jQuery Foundation

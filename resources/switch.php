@@ -760,61 +760,6 @@ if (!function_exists('save_call_center_xml')) {
 	}
 }
 
-if (!function_exists('switch_conf_xml')) {
-	function switch_conf_xml() {
-		//get the contents of the template
-			$template = '/usr/share/examples/fusionpbx/resources/templates/conf/autoload_configs/switch.conf.xml';
-			if (!is_file($template)) {
-				$template = dirname(__DIR__, 2).'/resources/autoload_configs/switch.conf.xml';
-			}
-			$file_contents = file_get_contents($template);
-
-		//prepare the php variables
-			if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-				$php_bin = win_find_php('php.exe');
-				if(!$php_bin){ // relay on system path
-					$php_bin = 'php.exe';
-				}
-
-				$secure_path = path_join($_SERVER["DOCUMENT_ROOT"], PROJECT_PATH, 'secure');
-
-				$v_mail_bat = path_join($secure_path, 'mailto.bat');
-				$v_mail_cmd = '@' .
-					'"' . str_replace('/', '\\', $php_bin) . '" ' .
-					'"' . str_replace('/', '\\', path_join($secure_path, 'v_mailto.php')) . '" ';
-
-				$fout = fopen($v_mail_bat, "w+");
-				fwrite($fout, $v_mail_cmd);
-				fclose($fout);
-
-				$v_mailer_app = '"' .  str_replace('/', '\\', $v_mail_bat) . '"';
-				$v_mailer_app_args = "";
-				unset($v_mail_bat, $v_mail_cmd, $secure_path, $php_bin, $fout);
-			}
-			else {
-				if (file_exists(PHP_BINDIR.'/php')) { define("PHP_BIN", "php"); }
-				$v_mailer_app = PHP_BINDIR."/".PHP_BIN." ".$_SERVER["DOCUMENT_ROOT"].PROJECT_PATH."/secure/v_mailto.php";
-				$v_mailer_app_args = "-t";
-			}
-
-		//replace the values in the template
-			$file_contents = str_replace("{v_mailer_app}", $v_mailer_app, $file_contents);
-			unset ($v_mailer_app);
-
-		//replace the values in the template
-			$file_contents = str_replace("{v_mailer_app_args}", $v_mailer_app_args, $file_contents);
-			unset ($v_mailer_app_args);
-
-		//write the XML config file
-			$fout = fopen($_SESSION['switch']['conf']['dir']."/autoload_configs/switch.conf.xml","w");
-			fwrite($fout, $file_contents);
-			fclose($fout);
-
-		//apply settings
-			$_SESSION["reload_xml"] = true;
-	}
-}
-
 if (!function_exists('save_sip_profile_xml')) {
 	function save_sip_profile_xml() {
 		//skip saving the sip profile xml if the directory is not set
