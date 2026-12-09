@@ -760,87 +760,6 @@ if (!function_exists('save_call_center_xml')) {
 	}
 }
 
-if (!function_exists('save_sip_profile_xml')) {
-	function save_sip_profile_xml() {
-		//skip saving the sip profile xml if the directory is not set
-			if (empty($_SESSION['switch']['sip_profiles']['dir'])) {
-				return;
-			}
-
-		// make profile dir if needed
-			$profile_dir = $_SESSION['switch']['conf']['dir']."/sip_profiles";
-			if (!is_readable($profile_dir)) {
-				mkdir($profile_dir, 0770, false);
-			}
-
-		//get the sip profiles from the database
-			$sql = "select * from v_sip_profiles";
-			$database = new database;
-			$result = $database->select($sql, null, 'all');
-			unset($sql);
-
-			if (!empty($result)) {
-				foreach($result as $row) {
-					$sip_profile_uuid = $row['sip_profile_uuid'];
-					$sip_profile_name = $row['sip_profile_name'];
-					$sip_profile_enabled = $row['sip_profile_enabled'];
-
-					if ($sip_profile_enabled == 'false') {
-						$fout = fopen($profile_dir.'/'.$sip_profile_name.".xml","w");
-						if ($fout) {
-							fclose($fout);
-						}
-						continue;
-					}
-
-					//get the xml sip profile template
-						if ($sip_profile_name == "internal" || $sip_profile_name == "external" || $sip_profile_name == "internal-ipv6") {
-							$file_contents = file_get_contents(__DIR__."/templates/sip_profiles/".$sip_profile_name.".xml");
-						}
-						else {
-							$file_contents = file_get_contents(__DIR__."/templates/sip_profiles/default.xml");
-						}
-
-					//get the sip profile settings
-						$sql = "select * from v_sip_profile_settings ";
-						$sql .= "where sip_profile_uuid = :sip_profile_uuid ";
-						$sql .= "and sip_profile_setting_enabled = 'true' ";
-						$parameters['sip_profile_uuid'] = $sip_profile_uuid;
-						$database = new database;
-						$result_2 = $database->select($sql, $parameters, 'all');
-						if (!empty($result_2)) {
-							$sip_profile_settings = '';
-							foreach ($result_2 as &$row_2) {
-								$sip_profile_settings .= "		<param name=\"".$row_2["sip_profile_setting_name"]."\" value=\"".$row_2["sip_profile_setting_value"]."\"/>\n";
-							}
-						}
-						unset($sql, $parameters, $result_2, $row_2);
-
-					//replace the values in the template
-						$file_contents = str_replace("{v_sip_profile_name}", $sip_profile_name, $file_contents);
-						$file_contents = str_replace("{v_sip_profile_settings}", $sip_profile_settings, $file_contents);
-
-					//write the XML config file
-						if (is_readable($profile_dir.'/')) {
-							$fout = fopen($profile_dir.'/'.$sip_profile_name.".xml","w");
-							fwrite($fout, $file_contents);
-							fclose($fout);
-						}
-
-					//if the directory does not exist then create it
-						if (!is_readable($profile_dir.'/'.$sip_profile_name)) {
-							mkdir($profile_dir.'/'.$sip_profile_name, 0770, false);
-						}
-
-				}
-				unset($result, $row);
-			}
-
-		//apply settings
-			$_SESSION["reload_xml"] = true;
-	}
-}
-
 if (!function_exists('save_switch_xml')) {
 	function save_switch_xml() {
 		if (is_readable($_SESSION['switch']['extensions']['dir'])) {
@@ -862,7 +781,6 @@ if (!function_exists('save_switch_xml')) {
 			//if (file_exists($_SERVER["PROJECT_ROOT"]."/app/ivr_menu/app_config.php")) {
 			//	save_ivr_menu_xml();
 			//}
-			save_sip_profile_xml();
 		}
 	}
 }

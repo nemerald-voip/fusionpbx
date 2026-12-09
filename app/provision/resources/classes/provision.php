@@ -89,10 +89,6 @@
 				}
 		}
 
-		public function get_domain_uuid() {
-			return $this->domain_uuid;
-		}
-
 		//define the function which checks to see if the device address exists in devices
 		private function device_exists($device_address) {
 			//normalize the device address
@@ -166,16 +162,6 @@
 				echo "</html>\n";
 			}
 			exit();
-		}
-
-		//define a function to check if a contact exists in the contacts array
-		private function contact_exists($contacts, $uuid) {
-			if (is_array($contacts[$uuid])) {
-				return true;
-			}
-			else {
-				return false;
-			}
 		}
 
 		private function contact_append(&$contacts, &$line, $domain_uuid, $device_user_uuid, $category) {
@@ -1358,136 +1344,6 @@
 					return $file_contents;
 
 		} //end render function
-
-		function write() {
-			//build the provision array
-				$provision = array();
-				if (is_array($_SESSION['provision'])) {
-					foreach ($_SESSION['provision'] as $key => $val) {
-						if (isset($val['var'])) { $value = $val['var']; }
-						elseif (isset($val['text'])) { $value = $val['text']; }
-						elseif (isset($val['boolean'])) { $value = $val['boolean']; }
-						elseif (isset($val['numeric'])) { $value = $val['numeric']; }
-						elseif (is_array($val) && !is_uuid($val['uuid'])) { $value = $val; }
-						if (isset($value)) { $provision[$key] = $value; }
-						unset($value);
-					}
-				}
-
-			//check either we have destination path to write files
-				if (empty($provision["path"])) {
-					return;
-				}
-
-			//get the devices from database
-				$sql = "select * from v_devices ";
-				//$sql .= "where domain_uuid = :domain_uuid ";
-				//$parameters['domain_uuid'] = $this->domain_uuid;
-				$database = new database;
-				$result = $database->select($sql, null, 'all');
-
-			//process each device
-				if (is_array($result)) {
-					foreach ($result as &$row) {
-						//get the values from the database and set as variables
-							$domain_uuid = $row["domain_uuid"];
-							$device_uuid = $row["device_uuid"];
-							$device_address = $row["device_address"];
-							$device_label = $row["device_label"];
-							$device_vendor = strtolower($row["device_vendor"]);
-							$device_model = $row["device_model"];
-							$device_firmware_version = $row["device_firmware_version"];
-							$device_enabled = $row["device_enabled"];
-							$device_template = $row["device_template"];
-							$device_username = $row["device_username"];
-							$device_password = $row["device_password"];
-							$device_description = $row["device_description"];
-
-						//clear the cache
-							clearstatcache();
-
-						//loop through the provision template directory
-							$dir_array = array();
-							if (!empty($device_template)) {
-								$template_path = path_join($this->template_dir, $device_template);
-								$dir_list = opendir($template_path);
-								if ($dir_list) {
-									$x = 0;
-									while (false !== ($file = readdir($dir_list))) {
-										$ignore = $file == "." || $file == ".." || substr($file, -3) == ".db" ||
-											substr($file, -4) == ".svn" || substr($file, -4) == ".git";
-										if (!$ignore) {
-											$dir_array[] = path_join($template_path, $file);
-											if ($x > 1000) { break; };
-											$x++;
-										}
-									}
-									closedir($dir_list);
-									unset($x, $file);
-								}
-								unset($dir_list, $template_path);
-							}
-
-						//loop through the provision templates
-							if (is_array($dir_array)) {
-								foreach ($dir_array as &$template_path) {
-									if (is_dir($template_path)) continue;
-									if (!file_exists($template_path)) continue;
-
-									//template file name
-										$file_name = basename($template_path);
-
-									//configure device object
-										$this->domain_uuid = $domain_uuid;
-										$this->device_address = $device_address;
-										$this->file = $file_name;
-
-									//format the device address
-										$address_formatted = $this->format_address($device_address, $device_vendor);
-
-									//replace {$mac} in the file name
-										$file_name = str_replace("{\$mac}", $address_formatted, $file_name);
-										$file_name = str_replace("{\$address}", $address_formatted, $file_name);
-
-									//render and write configuration to file
-										$provision_dir_array = explode(";", $provision["path"]);
-										if (is_array($provision_dir_array)) {
-											foreach ($provision_dir_array as $directory) {
-												//destinatino file path
-													$dest_path = path_join($directory, $file_name);
-
-													if ($device_enabled == 'true') {
-														//output template to string for header processing
-															$file_contents = $this->render();
-
-														//write the file
-															if (!is_dir($directory)) {
-																mkdir($directory, 0777, true);
-															}
-															$fh = fopen($dest_path,"w") or die("Unable to write to $directory for provisioning. Make sure the path exists and permissons are set correctly.");
-															fwrite($fh, $file_contents);
-															fclose($fh);
-													}
-													else { // device disabled
-														//remove only files with `{$mac}` name
-															if (strpos($template_path, '{$mac}') !== false){
-																unlink($dest_path);
-															}
-													}
-
-													unset($dest_path);
-											}
-										}
-									//unset variables
-										unset($file_name, $provision_dir_array);
-								}
-							}
-
-						//unset variables
-							unset($dir_array);
-					}
-				}
-		} //end write function
 
 	} //end provision class
 
