@@ -900,48 +900,6 @@ function format_string($format, $data) {
 		return $password;
 	}
 
-//check password strength against requirements (if any)
-	function check_password_strength($password, $text, $type = 'default') {
-		if (!empty($password)) {
-			if ($type == 'default') {
-				$req['length'] = $_SESSION['extension']['password_length']['numeric'];
-				$req['number'] = ($_SESSION['extension']['password_number']['boolean'] == 'true') ? true : false;
-				$req['lowercase'] = ($_SESSION['extension']['password_lowercase']['boolean'] == 'true') ? true : false;
-				$req['uppercase'] = ($_SESSION['extension']['password_uppercase']['boolean'] == 'true') ? true : false;
-				$req['special'] = ($_SESSION['extension']['password_special']['boolean'] == 'true') ? true : false;
-			} elseif ($type == 'user') {
-				$req['length'] = $_SESSION['user']['password_length']['numeric'];
-				$req['number'] = ($_SESSION['user']['password_number']['boolean'] == 'true') ? true : false;
-				$req['lowercase'] = ($_SESSION['user']['password_lowercase']['boolean'] == 'true') ? true : false;
-				$req['uppercase'] = ($_SESSION['user']['password_uppercase']['boolean'] == 'true') ? true : false;
-				$req['special'] = ($_SESSION['user']['password_special']['boolean'] == 'true') ? true : false;
-			}
-			if (is_numeric($req['length']) && $req['length'] != 0 && !preg_match_all('$\S*(?=\S{'.$req['length'].',})\S*$', $password)) { // length
-				$msg_errors[] = $req['length'].'+ '.$text['label-characters'];
-			}
-			if ($req['number'] && !preg_match_all('$\S*(?=\S*[\d])\S*$', $password)) { //number
-				$msg_errors[] = '1+ '.$text['label-numbers'];
-			}
-			if ($req['lowercase'] && !preg_match_all('$\S*(?=\S*[a-z])\S*$', $password)) { //lowercase
-				$msg_errors[] = '1+ '.$text['label-lowercase_letters'];
-			}
-			if ($req['uppercase'] && !preg_match_all('$\S*(?=\S*[A-Z])\S*$', $password)) { //uppercase
-				$msg_errors[] = '1+ '.$text['label-uppercase_letters'];
-			}
-			if ($req['special'] && !preg_match_all('$\S*(?=\S*[\W])\S*$', $password)) { //special
-				$msg_errors[] = '1+ '.$text['label-special_characters'];
-			}
-			if (is_array($msg_errors) && sizeof($msg_errors) > 0) {
-				message::add($_SESSION["message"] = $text['message-password_requirements'].': '.implode(', ', $msg_errors), 'negative', 6000);
-				return false;
-			}
-			else {
-				return true;
-			}
-		}
-		return true;
-	}
-
 //based on Wez Furlong do_post_request
 	if (!function_exists('send_http_request')) {
 		function send_http_request($url, $data, $method = "POST", $optional_headers = null) {
@@ -1528,40 +1486,6 @@ function number_pad($number,$n) {
 		//$string = "^2089068227)"; echo $string." ".string_to_regex($string)."\n";
 		//$string = "2089068227$"; echo $string." ".string_to_regex($string)."\n";
 		//$string = "2089068227)$"; echo $string." ".string_to_regex($string)."\n";
-	}
-
-//dynamically load available web fonts
-	if (!function_exists('get_available_fonts')) {
-		function get_available_fonts($sort = 'alpha') {
-			if (!empty($_SESSION['theme']['font_source_key']['text'])) {
-				if (!is_array($_SESSION['fonts_available']) || sizeof($_SESSION['fonts_available']) == 0) {
-					/*
-					sort options:
-						alpha 		- alphabetically
-						date 		- by date added (most recent font added or updated first)
-						popularity 	- by popularity (most popular family first)
-						style 		- by number of styles available (family with most styles first)
-						trending 	- by families seeing growth in usage (family seeing the most growth first)
-					*/
-					$google_api_url = 'https://www.googleapis.com/webfonts/v1/webfonts?key='.$_SESSION['theme']['font_source_key']['text'].'&sort='.$sort;
-					$response = file_get_contents($google_api_url);
-					if (!empty($response)) {
-						$data = json_decode($response, true);
-						$items = $data['items'];
-						foreach ($items as $item) {
-							$fonts[] = $item['family'];
-						}
-						//echo "<pre>".print_r($font_list, true)."</pre>";
-					}
-					$_SESSION['fonts_available'] = $fonts;
-					unset($fonts);
-				}
-				return (is_array($_SESSION['fonts_available']) && sizeof($_SESSION['fonts_available']) > 0) ? $_SESSION['fonts_available'] : array();
-			}
-			else {
-				return false;
-			}
-		}
 	}
 
 //dynamically import web fonts (by reading static css file)
