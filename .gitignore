@@ -9,11 +9,6 @@ secure/*.sqlite
 
 *.php~
 
-app/provision/logs/
-app/provision/calls/
-app/provision/corefiles/
-app/provision/directories/
-app/provision/phoneconfigs/
 app/device_logs/
 app/replication/
 app/applications/

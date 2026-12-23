@@ -1,1 +1,0 @@
-Direcroty to upload polycom phone config files
